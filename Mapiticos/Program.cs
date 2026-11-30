@@ -46,6 +46,15 @@ builder.Services.AddScoped<IAlmacenFotos, AlmacenFotosLocal>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ITemaServicio, TemaServicio>();
 
+// Buscador de lugares externo: singleton para que el límite de peticiones sea de toda la app
+builder.Services.AddHttpClient(BuscadorNominatim.NombreCliente, cliente =>
+{
+    cliente.Timeout = TimeSpan.FromSeconds(8);
+    cliente.MaxResponseContentBufferSize = 1024 * 1024;
+    cliente.DefaultRequestHeaders.UserAgent.ParseAdd("Mapiticos/1.0");   // Nominatim exige identificar la app
+}).RemoveAllLoggers();   // que lo que busca la gente no quede en los logs
+builder.Services.AddSingleton<IBuscadorLugares, BuscadorNominatim>();
+
 
 var app = builder.Build();
 

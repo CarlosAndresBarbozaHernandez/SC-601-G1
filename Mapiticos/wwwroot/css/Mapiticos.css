@@ -1590,9 +1590,109 @@ button {
     z-index: 0;
 }
 
-.mapa-filtros {
+/* Los botones de zoom bajan para no quedar debajo del buscador y los filtros */
+#mapa .leaflet-top {
+    top: 104px;
+}
+
+.mapa-buscador {
     position: absolute;
     top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 550; /* los resultados tapan los filtros */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 0 14px;
+    border-radius: 24px;
+    background: var(--blanco);
+    color: var(--bosque);
+    box-shadow: 0 1px 4px rgba(34, 57, 43, 0.25);
+}
+
+    .mapa-buscador:focus-within {
+        outline: 2px solid var(--musgo);
+    }
+
+    .mapa-buscador input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: inherit;
+        font-family: inherit;
+        font-size: 16px; /* con menos, el iPhone hace zoom al tocarlo */
+    }
+
+        .mapa-buscador input::placeholder {
+            color: var(--texto-suave);
+        }
+
+    .mapa-buscador button {
+        padding: 8px;
+        border: 0;
+        background: transparent;
+        color: inherit;
+    }
+
+.mapa-resultados {
+    position: absolute;
+    top: 54px;
+    left: 0;
+    right: 0;
+    max-height: 300px;
+    margin: 0;
+    padding: 6px;
+    overflow-y: auto;
+    list-style: none;
+    border-radius: 16px;
+    background: var(--blanco);
+    box-shadow: 0 4px 16px rgba(34, 57, 43, 0.25);
+}
+
+    .mapa-resultados li {
+        display: flex;
+        flex-direction: column;
+        padding: 8px 12px;
+        border-radius: 12px;
+        cursor: pointer;
+    }
+
+        .mapa-resultados li:hover, .mapa-resultados li[aria-selected="true"] {
+            background: var(--salvia-clara);
+        }
+
+    .mapa-resultados small {
+        color: var(--texto-suave);
+    }
+
+    .mapa-resultados li.mapa-resultados-pie {
+        background: none;
+        color: var(--texto-suave);
+        font-size: 12px;
+        cursor: default;
+    }
+
+.popup-agregar {
+    border: 0;
+    color: var(--bosque);
+}
+
+.mapa-sin-resultados {
+    padding: 14px;
+    font-size: 14px;
+}
+
+.mapa-buscador [hidden] {
+    display: none;
+}
+
+.mapa-filtros {
+    position: absolute;
+    top: 68px;
     left: 12px;
     right: 12px;
     z-index: 500;
@@ -1705,6 +1805,11 @@ button {
 @media (min-width: 900px) {
     .mapa-pagina {
         height: calc(100vh - 32px); /* escritorio: el menú está a la izquierda */
+    }
+
+    .mapa-buscador {
+        right: auto;
+        width: 380px;
     }
 
     .mapa-panel {

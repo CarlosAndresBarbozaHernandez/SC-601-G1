@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using Mapiticos.Models.ViewModels;
 using Mapiticos.Repositorios;
+using Mapiticos.Servicios;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Mapiticos.Controllers
@@ -8,10 +9,12 @@ namespace Mapiticos.Controllers
     public class MapaController : Controller
     {
         private readonly IMapaRepositorio _mapaRepositorio;
+        private readonly IBuscadorLugares _buscadorLugares;
 
-        public MapaController(IMapaRepositorio mapaRepositorio)
+        public MapaController(IMapaRepositorio mapaRepositorio, IBuscadorLugares buscadorLugares)
         {
             _mapaRepositorio = mapaRepositorio;
+            _buscadorLugares = buscadorLugares;
         }
 
         private string? UsuarioActualId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -42,6 +45,22 @@ namespace Mapiticos.Controllers
             if (usuarioId == null) return Challenge();
 
             return Json(await _mapaRepositorio.ListarLugaresAsync(usuarioId));
+        }
+
+        // Busca en todo el país (servicio externo). Solo cuando la persona lo pide, nunca mientras escribe
+        [HttpGet]
+        public async Task<IActionResult> Buscar(string? texto, CancellationToken cancelacion)
+        {
+            var usuarioId = UsuarioActualId();
+            if (usuarioId == null) return Challenge();
+
+            texto = texto?.Trim() ?? "";
+            if (texto.Length is < 3 or > 100) return BadRequest();
+
+            var resultados = await _buscadorLugares.BuscarAsync(texto, cancelacion);
+            if (resultados == null) return StatusCode(StatusCodes.Status503ServiceUnavailable);
+
+            return Json(resultados);
         }
 
         // Guarda un lugar nuevo con la primera aventura.

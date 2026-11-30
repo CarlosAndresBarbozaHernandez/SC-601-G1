@@ -2,6 +2,7 @@
     const contenedor = document.getElementById('mapa');
     const urlPuntos = contenedor.dataset.puntos;
     const urlCrear = contenedor.dataset.crear;
+    const urlBuscar = contenedor.dataset.buscar;       // /Mapa/Buscar; vacío = búsqueda nacional apagada
     const urlVerLugar = contenedor.dataset.verLugar;   // /Lugares/Ver
     const urlFavorito = contenedor.dataset.favorito;   // /Lugares/Favorito
     const urlAgregar = contenedor.dataset.agregar;     // /Lugares/Agregar
@@ -135,11 +136,203 @@
 
     // ===== Filtros =====
     const botonesFiltro = document.querySelectorAll('.mapa-filtros button');
-    botonesFiltro.forEach(boton => boton.addEventListener('click', () => {
-        etiquetaActiva = parseInt(boton.dataset.etiqueta);
-        botonesFiltro.forEach(b => b.classList.toggle('activo', b === boton));
+    function activarFiltro(etiquetaId) {
+        etiquetaActiva = etiquetaId;
+        botonesFiltro.forEach(b => b.classList.toggle('activo', parseInt(b.dataset.etiqueta) === etiquetaId));
         dibujar();
-    }));
+    }
+    botonesFiltro.forEach(boton => boton.addEventListener('click',
+        () => activarFiltro(parseInt(boton.dataset.etiqueta))));
+
+    // ===== Buscar un lugar =====
+    // Mientras se escribe solo busca en "lugares", que ya trae únicamente lo que este usuario puede ver.
+    // La búsqueda nacional sale al servidor SOLO cuando se elige (el servicio prohíbe autocompletar).
+    const MAXIMO_RESULTADOS = 8;
+    const MINIMO_NACIONAL = 3;
+    const campoBuscar = document.getElementById('buscar-lugar');
+    const botonLimpiar = document.getElementById('btn-limpiar-busqueda');
+    const listaResultados = document.getElementById('buscar-resultados');
+    const sinResultados = document.getElementById('buscar-vacio');
+    let encontrados = [];        // opciones en pantalla: { nombre, detalle, alElegir }
+    let marcadorExterno = null;  // el lugar de la búsqueda nacional que se está viendo
+    let numeroBusqueda = 0;      // para ignorar respuestas viejas
+    let marcado = -1;   // posición del resultado marcado con las flechas; -1 = ninguno
+
+    // "Chirripó" y "chirripo" cuentan como lo mismo
+    function normalizar(texto) {
+        return texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    }
+
+    function cerrarResultados() {
+        numeroBusqueda++;
+        encontrados = [];
+        marcado = -1;
+        listaResultados.hidden = true;
+        sinResultados.hidden = true;
+        campoBuscar.setAttribute('aria-expanded', 'false');
+        campoBuscar.removeAttribute('aria-activedescendant');
+    }
+
+    function marcar(posicion) {
+        marcado = posicion;
+        listaResultados.querySelectorAll('[role="option"]').forEach((item, i) => {
+            item.setAttribute('aria-selected', i === marcado);
+            if (i === marcado) item.scrollIntoView({ block: 'nearest' });
+        });
+        campoBuscar.setAttribute('aria-activedescendant', 'resultado-' + marcado);
+    }
+
+    function elegir(lugar) {
+        quitarExterno();
+        campoBuscar.value = lugar.nombre;
+        botonLimpiar.hidden = false;
+        cerrarResultados();
+        campoBuscar.blur();   // en celular esconde el teclado
+
+        // Si el filtro activo esconde el lugar, se vuelve a "Todas"
+        if (etiquetaActiva !== 0 && !lugar.etiquetas.some(e => e.etiquetaId === etiquetaActiva)) activarFiltro(0);
+        enfocar(lugar.lugarId);
+    }
+
+    function mostrarAviso(texto) {
+        sinResultados.textContent = texto;
+        sinResultados.hidden = false;
+    }
+
+    function mostrarOpciones(opciones, pie) {
+        encontrados = opciones;
+        // textContent por lo mismo que el popup: los nombres los escribe cualquier usuario
+        listaResultados.replaceChildren(...opciones.map((o, i) => {
+            const item = document.createElement('li');
+            item.id = 'resultado-' + i;
+            item.setAttribute('role', 'option');
+            item.setAttribute('aria-selected', 'false');
+            const nombre = document.createElement('strong');
+            nombre.textContent = o.nombre;
+            const detalle = document.createElement('small');
+            detalle.textContent = o.detalle;
+            item.append(nombre, detalle);
+            item.addEventListener('mousedown', e => e.preventDefault());   // que no se cierre antes del click
+            item.addEventListener('click', o.alElegir);
+            return item;
+        }));
+        if (pie) {
+            const item = document.createElement('li');
+            item.className = 'mapa-resultados-pie';
+            item.setAttribute('role', 'presentation');
+            item.textContent = pie;
+            listaResultados.append(item);
+        }
+        listaResultados.scrollTop = 0;
+        listaResultados.hidden = false;
+        campoBuscar.setAttribute('aria-expanded', 'true');
+    }
+
+    function buscar() {
+        const texto = normalizar(campoBuscar.value);
+        cerrarResultados();
+        botonLimpiar.hidden = campoBuscar.value === '';
+        if (texto === '') return;
+
+        // Primero los que empiezan con lo escrito; después, los que lo contienen
+        const opciones = lugares
+            .map(l => ({ lugar: l, posicion: normalizar(l.nombre).indexOf(texto) }))
+            .filter(r => r.posicion >= 0)
+            .sort((a, b) => (a.posicion > 0) - (b.posicion > 0) || a.lugar.nombre.localeCompare(b.lugar.nombre, 'es'))
+            .slice(0, MAXIMO_RESULTADOS)
+            .map(r => ({ nombre: r.lugar.nombre, detalle: r.lugar.provincia, alElegir: () => elegir(r.lugar) }));
+
+        const textoNacional = campoBuscar.value.trim();
+        if (urlBuscar && textoNacional.length >= MINIMO_NACIONAL) {
+            opciones.push({
+                nombre: 'Buscar en todo el país',
+                detalle: 'Se consulta en OpenStreetMap. No escribás datos personales.',
+                alElegir: () => buscarEnElPais(textoNacional)
+            });
+        }
+
+        if (opciones.length === 0) mostrarAviso('No encontramos ese lugar en Mapiticos.');
+        else mostrarOpciones(opciones);
+    }
+
+    // ===== Búsqueda en todo el país =====
+    async function buscarEnElPais(texto) {
+        cerrarResultados();
+        mostrarAviso('Buscando…');
+        const numero = numeroBusqueda;
+
+        let resultados = null;
+        try {
+            const respuesta = await fetch(urlBuscar + '?' + new URLSearchParams({ texto }));
+            if (respuesta.ok) resultados = await respuesta.json();
+        } catch {
+            // sin conexión o sesión vencida: se muestra el aviso de abajo
+        }
+        if (numero !== numeroBusqueda) return;   // ya se escribió otra cosa o se cerró
+
+        cerrarResultados();
+        if (!resultados) { mostrarAviso('No se pudo buscar en todo el país. Intentá de nuevo en un momento.'); return; }
+        if (resultados.length === 0) { mostrarAviso('No encontramos ese lugar en Costa Rica.'); return; }
+
+        mostrarOpciones(resultados.map(r => ({
+            nombre: r.nombre, detalle: r.detalle, alElegir: () => verExterno(r)
+        })), 'Resultados © colaboradores de OpenStreetMap');
+    }
+
+    function quitarExterno() {
+        if (marcadorExterno) { marcadorExterno.remove(); marcadorExterno = null; }
+    }
+
+    function verExterno(r) {
+        campoBuscar.value = r.nombre;
+        botonLimpiar.hidden = false;
+        cerrarResultados();
+        campoBuscar.blur();
+        quitarExterno();
+
+        const caja = document.createElement('div');
+        const titulo = document.createElement('strong');
+        titulo.textContent = r.nombre;
+        const detalle = document.createElement('div');
+        detalle.textContent = r.detalle;
+        const acciones = document.createElement('div');
+        acciones.className = 'popup-acciones';
+        const agregar = document.createElement('button');
+        agregar.type = 'button';
+        agregar.className = 'boton-chip popup-agregar';
+        agregar.textContent = 'Agregar aquí';
+        agregar.addEventListener('click', () => {
+            quitarExterno();
+            modoAgregar = true;
+            abrirFormulario(L.latLng(r.latitud, r.longitud));
+        });
+        acciones.append(agregar);
+        caja.append(titulo, detalle, acciones);
+
+        mapa.setView([r.latitud, r.longitud], 15);
+        marcadorExterno = L.circleMarker([r.latitud, r.longitud], {
+            radius: 9, weight: 3, color: '#22392B', fillOpacity: 0.95, fillColor: '#FFFFFF'
+        }).addTo(mapa).bindPopup(caja).openPopup();
+    }
+
+    campoBuscar.addEventListener('input', buscar);
+    campoBuscar.addEventListener('focus', buscar);
+    campoBuscar.addEventListener('blur', cerrarResultados);
+    campoBuscar.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { cerrarResultados(); return; }
+        if (encontrados.length === 0) return;
+
+        if (e.key === 'ArrowDown') { e.preventDefault(); marcar((marcado + 1) % encontrados.length); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); marcar(marcado <= 0 ? encontrados.length - 1 : marcado - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); encontrados[Math.max(marcado, 0)].alElegir(); }
+    });
+
+    botonLimpiar.addEventListener('click', () => {
+        quitarExterno();
+        campoBuscar.value = '';
+        campoBuscar.focus();
+        buscar();
+    });
 
     // ===== Agregar un lugar =====
     function cerrarFormulario() {
@@ -161,18 +354,22 @@
 
     // En modo agregar, el toque en el mapa fija la ubicación y abre el formulario
     mapa.on('click', e => {
-        if (!modoAgregar) return;
+        if (modoAgregar) abrirFormulario(e.latlng);
+    });
+
+    // También la usa "Agregar aquí" de la búsqueda nacional
+    function abrirFormulario(posicion) {
         if (marcadorNuevo) marcadorNuevo.remove();
 
-        marcadorNuevo = L.circleMarker(e.latlng, {
+        marcadorNuevo = L.circleMarker(posicion, {
             radius: 9, weight: 2, color: '#FFFFFF', fillOpacity: 0.95, fillColor: '#A7B08C'
         }).addTo(mapa);
 
-        formulario.elements['latitud'].value = e.latlng.lat.toFixed(6);
-        formulario.elements['longitud'].value = e.latlng.lng.toFixed(6);
+        formulario.elements['latitud'].value = posicion.lat.toFixed(6);
+        formulario.elements['longitud'].value = posicion.lng.toFixed(6);
         ayuda.hidden = true;
         formulario.hidden = false;
-    });
+    }
 
     // Revisa las fotos antes de mandar nada. null = todo bien
     function errorEnFotos(archivos) {

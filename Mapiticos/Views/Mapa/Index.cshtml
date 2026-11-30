@@ -1,4 +1,5 @@
 ﻿@model Mapiticos.Models.ViewModels.MapaViewModel
+@inject Mapiticos.Servicios.IBuscadorLugares BuscadorLugares
 @{
     ViewData["Title"] = "Mapa";
 }
@@ -12,12 +13,26 @@
     @* Leaflet dibuja el mapa aquí. Las URLs se pasan por data-* porque mapa.js no puede usar Razor *@
     <div id="mapa" aria-label="Mapa de aventuras"
          data-puntos="@Url.Action("Puntos", "Mapa")"
+         data-buscar="@(BuscadorLugares.Activo ? Url.Action("Buscar", "Mapa") : "")"
          data-crear="@Url.Action("Crear", "Mapa")"
          data-ver-lugar="@Url.Action("Ver", "Lugares")"
          data-favorito="@Url.Action("Favorito", "Lugares")"
          data-agregar="@Url.Action("Agregar", "Lugares")"
          data-fotos="@Url.Action("Fotos", "Lugares")"
          data-lugar="@Model.LugarId"></div>
+
+    @* Buscador: filtra los lugares que mapa.js ya cargó y, si se pide, busca en todo el país *@
+    <div class="mapa-buscador" role="search">
+        <i class="ti ti-search" aria-hidden="true"></i>
+        <input id="buscar-lugar" type="text" placeholder="Buscar un lugar" aria-label="Buscar un lugar"
+               maxlength="100" autocomplete="off"
+               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="buscar-resultados" />
+        <button type="button" id="btn-limpiar-busqueda" aria-label="Limpiar búsqueda" hidden>
+            <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
+        <ul id="buscar-resultados" class="mapa-resultados" role="listbox" aria-label="Lugares encontrados" hidden></ul>
+        <p id="buscar-vacio" class="mapa-resultados mapa-sin-resultados" role="status" hidden></p>
+    </div>
 
     <ul class="mapa-filtros" aria-label="Filtrar por etiqueta">
         <li><button type="button" class="boton-chip activo" data-etiqueta="0">Todas</button></li>
