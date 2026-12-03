@@ -1,0 +1,234 @@
+﻿@model IEnumerable<ProductDB.Models.ProductDto>
+
+@{
+    ViewBag.Title = "Productos";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Productos</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Products", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.ProductDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.ProductID</p>
+            <p><strong>Nombre:</strong> @detail.ProductName</p>
+            <p><strong>Descripción:</strong> @detail.Description</p>
+            <p><strong>Calificación:</strong> @detail.Rating</p>
+            <p><strong>Categoría:</strong> @detail.CategoryName</p>
+            <p><strong>Proveedor:</strong> @detail.SupplierName</p>
+            <p><strong>Inventario:</strong> @detail.InventoryName</p>
+            <p><strong>Última modificación:</strong> @(detail.LastModified.HasValue ? detail.LastModified.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Modificado por:</strong> @detail.ModifiedBy</p>
+            <p><strong>Creado por:</strong> @detail.CreatedBy</p>
+            @Html.ActionLink("Cerrar", "Index", "Products", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Products", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="ProductName" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" name="Description" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Calificación</label>
+                    <input type="number" name="Rating" class="form-control" step="0.01" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Categoría</label>
+                    <select name="CategoryID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.CategoryItems)
+                        {
+                            <option value="@op.Value">@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Proveedor</label>
+                    <select name="SupplierID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.SupplierItems)
+                        {
+                            <option value="@op.Value">@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Inventario</label>
+                    <select name="InventoryID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.InventoryItems)
+                        {
+                            <option value="@op.Value">@op.Text</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Products", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.ProductDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Products", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="ProductID" value="@edit.ProductID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="ProductName" value="@edit.ProductName" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" name="Description" value="@edit.Description" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Calificación</label>
+                    <input type="number" name="Rating" value="@edit.Rating" class="form-control" step="0.01" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Categoría</label>
+                    <select name="CategoryID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.CategoryItems)
+                        {
+                            <option value="@op.Value" @(edit.CategoryID.HasValue && edit.CategoryID.Value.ToString() == op.Value ? "selected" : "")>@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Proveedor</label>
+                    <select name="SupplierID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.SupplierItems)
+                        {
+                            <option value="@op.Value" @(edit.SupplierID.HasValue && edit.SupplierID.Value.ToString() == op.Value ? "selected" : "")>@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Inventario</label>
+                    <select name="InventoryID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.InventoryItems)
+                        {
+                            <option value="@op.Value" @(edit.InventoryID.HasValue && edit.InventoryID.Value.ToString() == op.Value ? "selected" : "")>@op.Text</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Products", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.ProductDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.ProductID</p>
+            <p><strong>Nombre:</strong> @delete.ProductName</p>
+            <p><strong>Descripción:</strong> @delete.Description</p>
+            <p><strong>Calificación:</strong> @delete.Rating</p>
+            <p><strong>Categoría:</strong> @delete.CategoryName</p>
+            <p><strong>Proveedor:</strong> @delete.SupplierName</p>
+            <p><strong>Inventario:</strong> @delete.InventoryName</p>
+            @using (Html.BeginForm("Delete", "Products", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.ProductID" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Products", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Calificación</th>
+        <th>Categoría</th>
+        <th>Proveedor</th>
+        <th>Inventario</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.ProductID</td>
+            <td>@item.ProductName</td>
+            <td>@item.Description</td>
+            <td>@item.Rating</td>
+            <td>@item.CategoryName</td>
+            <td>@item.SupplierName</td>
+            <td>@item.InventoryName</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Products", new { editId = item.ProductID }, null) |
+                @Html.ActionLink("Detalle", "Index", "Products", new { detailsId = item.ProductID }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Products", new { deleteId = item.ProductID }, null)
+            </td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,28 @@
+﻿@model IEnumerable<ProductDB.Models.UserActionDto>
+
+@{
+    ViewBag.Title = "Acciones de usuario";
+}
+
+<h2>Acciones de usuario</h2>
+
+<div class="alert alert-info">
+    La tabla <strong>dbo.UserActions</strong> no tiene llave primaria en ProductDB, por eso esta pantalla es solo de consulta.
+</div>
+
+<table class="table">
+    <tr>
+        <th>Id</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Id</td>
+            <td>@item.Name</td>
+            <td>@item.Description</td>
+        </tr>
+    }
+</table>

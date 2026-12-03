@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+ <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <!-- Diagram content (shape and connector positions) -->
+    <edmx:Diagrams>
+      <Diagram DiagramId="3c5f0a8e2b7d4f1a9e6c4b2d8a1f7e30" Name="Diagram1">
+        <EntityTypeShape EntityType="ProductDBModel.Category" Width="1.5" PointX="0.750" PointY="0.750" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.Component" Width="1.5" PointX="3.750" PointY="0.750" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.Inventory" Width="1.5" PointX="6.750" PointY="0.750" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.Notification" Width="1.5" PointX="0.750" PointY="5.000" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.Product" Width="1.5" PointX="3.750" PointY="5.000" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.Role" Width="1.5" PointX="6.750" PointY="5.000" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.Supplier" Width="1.5" PointX="0.750" PointY="9.250" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.Task" Width="1.5" PointX="3.750" PointY="9.250" IsExpanded="true" />
+        <EntityTypeShape EntityType="ProductDBModel.User" Width="1.5" PointX="6.750" PointY="9.250" IsExpanded="true" />
+        <AssociationConnector Association="ProductDBModel.FK_Products_Categories" />
+        <AssociationConnector Association="ProductDBModel.FK_Products_Inventory" />
+        <AssociationConnector Association="ProductDBModel.FK_Products_Suppliers" />
+      </Diagram>
+    </edmx:Diagrams>
+  </edmx:Designer>
+</edmx:Edmx>

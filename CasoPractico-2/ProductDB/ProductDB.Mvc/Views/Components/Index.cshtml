@@ -1,0 +1,139 @@
+﻿@model IEnumerable<ProductDB.Models.ComponentDto>
+
+@{
+    ViewBag.Title = "Componentes";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Componentes</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Components", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.ComponentDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.ID</p>
+            <p><strong>Nombre:</strong> @detail.Name</p>
+            <p><strong>Contenido:</strong> @detail.Content</p>
+            @Html.ActionLink("Cerrar", "Index", "Components", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Components", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="Name" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contenido</label>
+                    <input type="text" name="Content" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Components", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.ComponentDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Components", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="ID" value="@edit.ID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="Name" value="@edit.Name" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contenido</label>
+                    <input type="text" name="Content" value="@edit.Content" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Components", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.ComponentDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.ID</p>
+            <p><strong>Nombre:</strong> @delete.Name</p>
+            <p><strong>Contenido:</strong> @delete.Content</p>
+            @using (Html.BeginForm("Delete", "Components", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.ID" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Components", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Contenido</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.ID</td>
+            <td>@item.Name</td>
+            <td>@item.Content</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Components", new { editId = item.ID }, null) |
+                @Html.ActionLink("Detalle", "Index", "Components", new { detailsId = item.ID }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Components", new { deleteId = item.ID }, null)
+            </td>
+        </tr>
+    }
+</table>

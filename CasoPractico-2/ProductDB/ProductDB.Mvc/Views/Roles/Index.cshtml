@@ -1,0 +1,125 @@
+﻿@model IEnumerable<ProductDB.Models.RoleDto>
+
+@{
+    ViewBag.Title = "Roles";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Roles</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Roles", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.RoleDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.RoleID</p>
+            <p><strong>Nombre del rol:</strong> @detail.RoleName</p>
+            @Html.ActionLink("Cerrar", "Index", "Roles", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Roles", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre del rol</label>
+                    <input type="text" name="RoleName" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Roles", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.RoleDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Roles", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="RoleID" value="@edit.RoleID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre del rol</label>
+                    <input type="text" name="RoleName" value="@edit.RoleName" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Roles", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.RoleDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.RoleID</p>
+            <p><strong>Nombre del rol:</strong> @delete.RoleName</p>
+            @using (Html.BeginForm("Delete", "Roles", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.RoleID" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Roles", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Nombre del rol</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.RoleID</td>
+            <td>@item.RoleName</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Roles", new { editId = item.RoleID }, null) |
+                @Html.ActionLink("Detalle", "Index", "Roles", new { detailsId = item.RoleID }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Roles", new { deleteId = item.RoleID }, null)
+            </td>
+        </tr>
+    }
+</table>

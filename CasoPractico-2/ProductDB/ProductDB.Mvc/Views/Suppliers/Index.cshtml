@@ -1,0 +1,211 @@
+﻿@model IEnumerable<ProductDB.Models.SupplierDto>
+
+@{
+    ViewBag.Title = "Proveedores";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Proveedores</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Suppliers", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.SupplierDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.SupplierID</p>
+            <p><strong>Nombre:</strong> @detail.SupplierName</p>
+            <p><strong>Contacto:</strong> @detail.ContactName</p>
+            <p><strong>Cargo:</strong> @detail.ContactTitle</p>
+            <p><strong>Teléfono:</strong> @detail.Phone</p>
+            <p><strong>Dirección:</strong> @detail.Address</p>
+            <p><strong>Ciudad:</strong> @detail.City</p>
+            <p><strong>País:</strong> @detail.Country</p>
+            <p><strong>Última modificación:</strong> @(detail.LastModified.HasValue ? detail.LastModified.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Modificado por:</strong> @detail.ModifiedBy</p>
+            @Html.ActionLink("Cerrar", "Index", "Suppliers", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Suppliers", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="SupplierName" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contacto</label>
+                    <input type="text" name="ContactName" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Cargo</label>
+                    <input type="text" name="ContactTitle" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" name="Phone" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" name="Address" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ciudad</label>
+                    <input type="text" name="City" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">País</label>
+                    <input type="text" name="Country" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Suppliers", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.SupplierDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Suppliers", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="SupplierID" value="@edit.SupplierID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="SupplierName" value="@edit.SupplierName" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contacto</label>
+                    <input type="text" name="ContactName" value="@edit.ContactName" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Cargo</label>
+                    <input type="text" name="ContactTitle" value="@edit.ContactTitle" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Teléfono</label>
+                    <input type="text" name="Phone" value="@edit.Phone" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Dirección</label>
+                    <input type="text" name="Address" value="@edit.Address" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Ciudad</label>
+                    <input type="text" name="City" value="@edit.City" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">País</label>
+                    <input type="text" name="Country" value="@edit.Country" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Suppliers", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.SupplierDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.SupplierID</p>
+            <p><strong>Nombre:</strong> @delete.SupplierName</p>
+            <p><strong>Contacto:</strong> @delete.ContactName</p>
+            <p><strong>Cargo:</strong> @delete.ContactTitle</p>
+            <p><strong>Teléfono:</strong> @delete.Phone</p>
+            <p><strong>Dirección:</strong> @delete.Address</p>
+            <p><strong>Ciudad:</strong> @delete.City</p>
+            <p><strong>País:</strong> @delete.Country</p>
+            @using (Html.BeginForm("Delete", "Suppliers", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.SupplierID" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Suppliers", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Contacto</th>
+        <th>Cargo</th>
+        <th>Teléfono</th>
+        <th>Dirección</th>
+        <th>Ciudad</th>
+        <th>País</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.SupplierID</td>
+            <td>@item.SupplierName</td>
+            <td>@item.ContactName</td>
+            <td>@item.ContactTitle</td>
+            <td>@item.Phone</td>
+            <td>@item.Address</td>
+            <td>@item.City</td>
+            <td>@item.Country</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Suppliers", new { editId = item.SupplierID }, null) |
+                @Html.ActionLink("Detalle", "Index", "Suppliers", new { detailsId = item.SupplierID }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Suppliers", new { deleteId = item.SupplierID }, null)
+            </td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,168 @@
+﻿@model IEnumerable<ProductDB.Models.InventoryDto>
+
+@{
+    ViewBag.Title = "Inventario";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Inventario</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Inventory", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.InventoryDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.InventoryID</p>
+            <p><strong>Producto:</strong> @detail.ProductName</p>
+            <p><strong>Precio unitario:</strong> @detail.UnitPrice</p>
+            <p><strong>Unidades en stock:</strong> @detail.UnitsInStock</p>
+            <p><strong>Fecha de ingreso:</strong> @(detail.DateAdded.HasValue ? detail.DateAdded.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Última actualización:</strong> @(detail.LastUpdated.HasValue ? detail.LastUpdated.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Modificado por:</strong> @detail.ModifiedBy</p>
+            @Html.ActionLink("Cerrar", "Index", "Inventory", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Inventory", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Producto</label>
+                    <select name="ProductId" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.ProductItems)
+                        {
+                            <option value="@op.Value">@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Precio unitario</label>
+                    <input type="number" name="UnitPrice" class="form-control" step="0.01" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Unidades en stock</label>
+                    <input type="number" name="UnitsInStock" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Inventory", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.InventoryDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Inventory", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="InventoryID" value="@edit.InventoryID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Producto</label>
+                    <select name="ProductId" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.ProductItems)
+                        {
+                            <option value="@op.Value" @(edit.ProductId.HasValue && edit.ProductId.Value.ToString() == op.Value ? "selected" : "")>@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Precio unitario</label>
+                    <input type="number" name="UnitPrice" value="@edit.UnitPrice" class="form-control" step="0.01" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Unidades en stock</label>
+                    <input type="number" name="UnitsInStock" value="@edit.UnitsInStock" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Inventory", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.InventoryDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.InventoryID</p>
+            <p><strong>Producto:</strong> @delete.ProductName</p>
+            <p><strong>Precio unitario:</strong> @delete.UnitPrice</p>
+            <p><strong>Unidades en stock:</strong> @delete.UnitsInStock</p>
+            @using (Html.BeginForm("Delete", "Inventory", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.InventoryID" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Inventory", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Producto</th>
+        <th>Precio unitario</th>
+        <th>Unidades en stock</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.InventoryID</td>
+            <td>@item.ProductName</td>
+            <td>@item.UnitPrice</td>
+            <td>@item.UnitsInStock</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Inventory", new { editId = item.InventoryID }, null) |
+                @Html.ActionLink("Detalle", "Index", "Inventory", new { detailsId = item.InventoryID }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Inventory", new { deleteId = item.InventoryID }, null)
+            </td>
+        </tr>
+    }
+</table>

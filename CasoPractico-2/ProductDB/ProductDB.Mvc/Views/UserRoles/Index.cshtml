@@ -1,0 +1,28 @@
+﻿@model IEnumerable<ProductDB.Models.UserRoleDto>
+
+@{
+    ViewBag.Title = "Usuarios por rol";
+}
+
+<h2>Usuarios por rol</h2>
+
+<div class="alert alert-info">
+    La tabla <strong>dbo.UserRoles</strong> no tiene llave primaria en ProductDB, por eso esta pantalla es solo de consulta.
+</div>
+
+<table class="table">
+    <tr>
+        <th>Id</th>
+        <th>Rol (RoldID)</th>
+        <th>Usuario (UserID)</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Id</td>
+            <td>@item.RoleID</td>
+            <td>@item.UserID</td>
+        </tr>
+    }
+</table>

@@ -1,0 +1,76 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{7A1D3C52-4E1B-4C8E-9B21-1F6A0D3B5C15}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>ProductDB.Business</RootNamespace>
+    <AssemblyName>ProductDB.Business</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.ComponentModel.DataAnnotations" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="Microsoft.CSharp" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="CategoryManager.cs" />
+    <Compile Include="ComponentManager.cs" />
+    <Compile Include="InventoryManager.cs" />
+    <Compile Include="NotificationManager.cs" />
+    <Compile Include="PasswordHelper.cs" />
+    <Compile Include="ProductManager.cs" />
+    <Compile Include="RoleManager.cs" />
+    <Compile Include="SupplierManager.cs" />
+    <Compile Include="TaskManager.cs" />
+    <Compile Include="UserActionManager.cs" />
+    <Compile Include="UserManager.cs" />
+    <Compile Include="UserRoleManager.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ProductDB.DataAccess\ProductDB.DataAccess.csproj">
+      <Project>{7A1D3C52-4E1B-4C8E-9B21-1F6A0D3B5C12}</Project>
+      <Name>ProductDB.DataAccess</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ProductDB.Models\ProductDB.Models.csproj">
+      <Project>{7A1D3C52-4E1B-4C8E-9B21-1F6A0D3B5C13}</Project>
+      <Name>ProductDB.Models</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\ProductDB.Repositories\ProductDB.Repositories.csproj">
+      <Project>{7A1D3C52-4E1B-4C8E-9B21-1F6A0D3B5C14}</Project>
+      <Name>ProductDB.Repositories</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

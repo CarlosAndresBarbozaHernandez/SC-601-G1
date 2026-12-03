@@ -1,0 +1,153 @@
+﻿@model IEnumerable<ProductDB.Models.NotificationDto>
+
+@{
+    ViewBag.Title = "Notificaciones";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Notificaciones</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Notifications", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.NotificationDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.Id</p>
+            <p><strong>Usuario (ID):</strong> @detail.UserId</p>
+            <p><strong>Mensaje:</strong> @detail.Message</p>
+            <p><strong>Leída:</strong> @(detail.IsRead ? "Sí" : "No")</p>
+            <p><strong>Creada:</strong> @(detail.CreatedAt.HasValue ? detail.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            @Html.ActionLink("Cerrar", "Index", "Notifications", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Notifications", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Usuario (ID)</label>
+                    <input type="number" name="UserId" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mensaje</label>
+                    <input type="text" name="Message" class="form-control" required />
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="IsRead" value="true" class="form-check-input" id="chkIsRead" />
+                    <label class="form-check-label" for="chkIsRead">Leída</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Notifications", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.NotificationDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Notifications", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="Id" value="@edit.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Usuario (ID)</label>
+                    <input type="number" name="UserId" value="@edit.UserId" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Mensaje</label>
+                    <input type="text" name="Message" value="@edit.Message" class="form-control" required />
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="IsRead" value="true" class="form-check-input" id="chkIsRead" @(edit.IsRead ? "checked" : "") />
+                    <label class="form-check-label" for="chkIsRead">Leída</label>
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Notifications", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.NotificationDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.Id</p>
+            <p><strong>Usuario (ID):</strong> @delete.UserId</p>
+            <p><strong>Mensaje:</strong> @delete.Message</p>
+            @using (Html.BeginForm("Delete", "Notifications", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.Id" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Notifications", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Usuario (ID)</th>
+        <th>Mensaje</th>
+        <th>Leída</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Id</td>
+            <td>@item.UserId</td>
+            <td>@item.Message</td>
+            <td>@(item.IsRead ? "Sí" : "No")</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Notifications", new { editId = item.Id }, null) |
+                @Html.ActionLink("Detalle", "Index", "Notifications", new { detailsId = item.Id }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Notifications", new { deleteId = item.Id }, null)
+            </td>
+        </tr>
+    }
+</table>

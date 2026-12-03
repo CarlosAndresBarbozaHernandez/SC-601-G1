@@ -1,0 +1,178 @@
+﻿@model IEnumerable<ProductDB.Models.TaskDto>
+
+@{
+    ViewBag.Title = "Tareas";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Tareas</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Tasks", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.TaskDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.Id</p>
+            <p><strong>Nombre:</strong> @detail.Name</p>
+            <p><strong>Descripción:</strong> @detail.Description</p>
+            <p><strong>Estado:</strong> @detail.Status</p>
+            <p><strong>Fecha límite:</strong> @(detail.DueDate.HasValue ? detail.DueDate.Value.ToString("dd/MM/yyyy") : "")</p>
+            <p><strong>Creada:</strong> @(detail.CreatedAt.HasValue ? detail.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Última modificación:</strong> @(detail.LastModified.HasValue ? detail.LastModified.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Modificado por:</strong> @detail.ModifiedBy</p>
+            @Html.ActionLink("Cerrar", "Index", "Tasks", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Tasks", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="Name" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" name="Description" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Estado</label>
+                    <select name="Status" class="form-select">
+                        <option value="Pending">Pendiente</option>
+                        <option value="In Progress">En progreso</option>
+                        <option value="Completed">Completada</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha límite</label>
+                    <input type="date" name="DueDate" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Tasks", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.TaskDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Tasks", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="Id" value="@edit.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" name="Name" value="@edit.Name" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" name="Description" value="@edit.Description" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Estado</label>
+                    <select name="Status" class="form-select">
+                        <option value="Pending" @(edit.Status == "Pending" ? "selected" : "")>Pendiente</option>
+                        <option value="In Progress" @(edit.Status == "In Progress" ? "selected" : "")>En progreso</option>
+                        <option value="Completed" @(edit.Status == "Completed" ? "selected" : "")>Completada</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Fecha límite</label>
+                    <input type="date" name="DueDate" value="@(edit.DueDate.HasValue ? edit.DueDate.Value.ToString("yyyy-MM-dd") : "")" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Tasks", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.TaskDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.Id</p>
+            <p><strong>Nombre:</strong> @delete.Name</p>
+            <p><strong>Descripción:</strong> @delete.Description</p>
+            <p><strong>Estado:</strong> @delete.Status</p>
+            <p><strong>Fecha límite:</strong> @(delete.DueDate.HasValue ? delete.DueDate.Value.ToString("dd/MM/yyyy") : "")</p>
+            @using (Html.BeginForm("Delete", "Tasks", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.Id" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Tasks", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Estado</th>
+        <th>Fecha límite</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.Id</td>
+            <td>@item.Name</td>
+            <td>@item.Description</td>
+            <td>@item.Status</td>
+            <td>@(item.DueDate.HasValue ? item.DueDate.Value.ToString("dd/MM/yyyy") : "")</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Tasks", new { editId = item.Id }, null) |
+                @Html.ActionLink("Detalle", "Index", "Tasks", new { detailsId = item.Id }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Tasks", new { deleteId = item.Id }, null)
+            </td>
+        </tr>
+    }
+</table>

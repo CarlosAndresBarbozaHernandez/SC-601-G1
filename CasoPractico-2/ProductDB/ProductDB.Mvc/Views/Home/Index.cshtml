@@ -1,0 +1,97 @@
+﻿@{
+    ViewBag.Title = "Inicio";
+}
+
+<h2 class="mt-3">ProductDB</h2>
+<p class="text-muted">Bienvenido(a), @User.Identity.Name</p>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Productos</h5>
+                @Html.ActionLink("Abrir", "Index", "Products", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Categorías</h5>
+                @Html.ActionLink("Abrir", "Index", "Categories", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Proveedores</h5>
+                @Html.ActionLink("Abrir", "Index", "Suppliers", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Inventario</h5>
+                @Html.ActionLink("Abrir", "Index", "Inventory", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Usuarios</h5>
+                @Html.ActionLink("Abrir", "Index", "Users", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Roles</h5>
+                @Html.ActionLink("Abrir", "Index", "Roles", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Usuarios por rol</h5>
+                @Html.ActionLink("Abrir", "Index", "UserRoles", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Acciones de usuario</h5>
+                @Html.ActionLink("Abrir", "Index", "UserActions", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Notificaciones</h5>
+                @Html.ActionLink("Abrir", "Index", "Notifications", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Tareas</h5>
+                @Html.ActionLink("Abrir", "Index", "Tasks", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Componentes</h5>
+                @Html.ActionLink("Abrir", "Index", "Components", null, new { @class = "btn btn-sm btn-primary" })
+            </div>
+        </div>
+    </div>
+</div>

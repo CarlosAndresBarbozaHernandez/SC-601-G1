@@ -1,0 +1,191 @@
+﻿@model IEnumerable<ProductDB.Models.UserDto>
+
+@{
+    ViewBag.Title = "Usuarios";
+}
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h2>Usuarios</h2>
+
+    @Html.ActionLink("Agregar", "Index", "Users", new { create = true }, new { @class = "btn btn-primary" })
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+
+@* ===================== DETALLE ===================== *@
+@if (ViewBag.Detail != null)
+{
+    var detail = (ProductDB.Models.UserDto)ViewBag.Detail;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Detalle</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @detail.UserID</p>
+            <p><strong>Usuario:</strong> @detail.Username</p>
+            <p><strong>Correo:</strong> @detail.Email</p>
+            <p><strong>Rol:</strong> @detail.RoleName</p>
+            <p><strong>Activo:</strong> @(detail.IsActive ? "Sí" : "No")</p>
+            <p><strong>Creado:</strong> @(detail.CreatedAt.HasValue ? detail.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Última modificación:</strong> @(detail.LastModified.HasValue ? detail.LastModified.Value.ToString("dd/MM/yyyy HH:mm") : "")</p>
+            <p><strong>Modificado por:</strong> @detail.ModifiedBy</p>
+            @Html.ActionLink("Cerrar", "Index", "Users", null, new { @class = "btn btn-secondary" })
+        </div>
+    </div>
+}
+
+
+@* ===================== CREAR ===================== *@
+@if (ViewBag.ShowCreate == true)
+{
+    <div class="card mb-3">
+        <div class="card-header"><strong>Agregar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Create", "Users", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" name="Username" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo</label>
+                    <input type="email" name="Email" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Rol</label>
+                    <select name="RoleID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.RoleItems)
+                        {
+                            <option value="@op.Value">@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="IsActive" value="true" class="form-check-input" id="chkIsActive" />
+                    <label class="form-check-label" for="chkIsActive">Activo</label>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" name="Password" class="form-control" required />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                @Html.ActionLink("Cancelar", "Index", "Users", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== EDITAR ===================== *@
+@if (ViewBag.Edit != null)
+{
+    var edit = (ProductDB.Models.UserDto)ViewBag.Edit;
+
+    <div class="card mb-3">
+        <div class="card-header"><strong>Editar</strong></div>
+        <div class="card-body">
+            @using (Html.BeginForm("Edit", "Users", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="UserID" value="@edit.UserID" />
+
+                <div class="mb-3">
+                    <label class="form-label">Usuario</label>
+                    <input type="text" name="Username" value="@edit.Username" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Correo</label>
+                    <input type="email" name="Email" value="@edit.Email" class="form-control" required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Rol</label>
+                    <select name="RoleID" class="form-select">
+                        <option value="">-- Seleccione --</option>
+                        @foreach (var op in (List<ProductDB.Models.ItemDto>)ViewBag.RoleItems)
+                        {
+                            <option value="@op.Value" @(edit.RoleID.HasValue && edit.RoleID.Value.ToString() == op.Value ? "selected" : "")>@op.Text</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input type="checkbox" name="IsActive" value="true" class="form-check-input" id="chkIsActive" @(edit.IsActive ? "checked" : "") />
+                    <label class="form-check-label" for="chkIsActive">Activo</label>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nueva contraseña (opcional)</label>
+                    <input type="password" name="Password" class="form-control" />
+                </div>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+                @Html.ActionLink("Cancelar", "Index", "Users", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== ELIMINAR ===================== *@
+@if (ViewBag.Delete != null)
+{
+    var delete = (ProductDB.Models.UserDto)ViewBag.Delete;
+
+    <div class="card border-danger mb-3">
+        <div class="card-header"><strong>¿Seguro que desea eliminar este registro?</strong></div>
+        <div class="card-body">
+            <p><strong>ID:</strong> @delete.UserID</p>
+            <p><strong>Usuario:</strong> @delete.Username</p>
+            <p><strong>Correo:</strong> @delete.Email</p>
+            <p><strong>Rol:</strong> @delete.RoleName</p>
+            @using (Html.BeginForm("Delete", "Users", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@delete.UserID" />
+                <button type="submit" class="btn btn-danger">Eliminar</button>
+                @Html.ActionLink("Cancelar", "Index", "Users", null, new { @class = "btn btn-secondary" })
+            }
+        </div>
+    </div>
+}
+
+
+@* ===================== LISTA ===================== *@
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Usuario</th>
+        <th>Correo</th>
+        <th>Rol</th>
+        <th>Activo</th>
+        <th>Acciones</th>
+    </tr>
+
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.UserID</td>
+            <td>@item.Username</td>
+            <td>@item.Email</td>
+            <td>@item.RoleName</td>
+            <td>@(item.IsActive ? "Sí" : "No")</td>
+            <td>
+                @Html.ActionLink("Editar", "Index", "Users", new { editId = item.UserID }, null) |
+                @Html.ActionLink("Detalle", "Index", "Users", new { detailsId = item.UserID }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Users", new { deleteId = item.UserID }, null)
+            </td>
+        </tr>
+    }
+</table>
