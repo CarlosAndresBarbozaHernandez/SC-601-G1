@@ -7,7 +7,7 @@
 
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
     <h2>Tareas en segundo plano</h2>
-    <span class="text-muted small">El procesador revisa las tareas nuevas cada 10 segundos.</span>
+    <span class="text-muted small">El procesador revisa las tareas nuevas cada 10 segundos y tarda 10 segundos en cada una.</span>
 </div>
 
 @if (TempData["Success"] != null)
@@ -29,6 +29,28 @@
 @* ===================== FORMULARIO (solo Administrator / Manager) ===================== *@
 @if (ViewBag.CanCreate == true)
 {
+    @* ---------- Demo FIFO: cargar los 40 productos del script o dejar todo en cero ---------- *@
+    <div class="card mb-4">
+        <div class="card-header"><strong>Demo de la fila FIFO</strong></div>
+        <div class="card-body d-flex flex-wrap align-items-center gap-2">
+            @using (Html.BeginForm("GenerateDemo", "Tasks", FormMethod.Post, new { @class = "d-inline" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-success">Generar tareas</button>
+            }
+            @using (Html.BeginForm("ResetDemo", "Tasks", FormMethod.Post,
+                new { @class = "d-inline", onsubmit = "return confirm('Se borrarán todos los productos, inventarios, categorías y tareas. ¿Continuar?');" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger">Resetear</button>
+            }
+            <span class="text-muted small">
+                "Generar tareas" crea 40 tareas, una por cada producto del script, y se procesan en orden.
+                Una tarea creada con el formulario mientras tanto queda al final de la fila.
+            </span>
+        </div>
+    </div>
+
     <div class="card mb-4">
         <div class="card-header"><strong>Nueva tarea: crear producto</strong></div>
         <div class="card-body">

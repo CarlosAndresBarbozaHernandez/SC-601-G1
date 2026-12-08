@@ -3,6 +3,7 @@ using ProductDB.DataAccess;
 using ProductDB.Repositories;
 using System;
 using System.Linq;
+using System.Threading;
 
 namespace ProductDB.Business.BackgroundTasks
 {
@@ -22,15 +23,31 @@ namespace ProductDB.Business.BackgroundTasks
     public class BackgroundTaskProcessor
     {
         private readonly IProductFactory _factory;
+        private readonly TimeSpan _delayPerTask;
 
         public BackgroundTaskProcessor()
-            : this(new ProductFactory())
+            : this(new ProductFactory(), TimeSpan.Zero)
+        {
+        }
+
+        public BackgroundTaskProcessor(TimeSpan delayPerTask)
+            : this(new ProductFactory(), delayPerTask)
         {
         }
 
         public BackgroundTaskProcessor(IProductFactory factory)
+            : this(factory, TimeSpan.Zero)
+        {
+        }
+
+        /// <param name="delayPerTask">
+        /// Espera de cada tarea en "in progress" antes de crear el producto, para que en la pantalla
+        /// se vea cómo avanza la fila FIFO (BackgroundTasks:DelayPerTaskSeconds en Web.config).
+        /// </param>
+        public BackgroundTaskProcessor(IProductFactory factory, TimeSpan delayPerTask)
         {
             _factory = factory;
+            _delayPerTask = delayPerTask;
         }
 
         /// <summary>Procesa todas las tareas pendientes, una por una. Devuelve cuántas procesó.</summary>
@@ -51,6 +68,15 @@ namespace ProductDB.Business.BackgroundTasks
                 // Si otro proceso ya la tomó, se salta y se busca la siguiente.
                 if (!tasks.TryChangeStatus(task.Id, TaskStatuses.New, TaskStatuses.InProgress))
                     continue;
+
+                if (_delayPerTask > TimeSpan.Zero)
+                {
+                    Thread.Sleep(_delayPerTask);
+
+                    // Si durante la espera se presionó "Resetear", la tarea ya no existe: no se crea nada
+                    if (!new TaskRepository().HasStatus(task.Id, TaskStatuses.InProgress))
+                        continue;
+                }
 
                 try
                 {

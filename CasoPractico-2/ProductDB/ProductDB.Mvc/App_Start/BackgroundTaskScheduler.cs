@@ -22,6 +22,7 @@ namespace ProductDB.Mvc
 
         private Timer _timer;
         private int _isRunning;     // 0 = libre, 1 = procesando
+        private TimeSpan _delayPerTask;
 
         public static void Start()
         {
@@ -34,7 +35,12 @@ namespace ProductDB.Mvc
                 if (!int.TryParse(ConfigurationManager.AppSettings["BackgroundTasks:IntervalSeconds"], out seconds) || seconds < 1)
                     seconds = 10;
 
+                int delaySeconds;
+                if (!int.TryParse(ConfigurationManager.AppSettings["BackgroundTasks:DelayPerTaskSeconds"], out delaySeconds) || delaySeconds < 0)
+                    delaySeconds = 10;
+
                 _instance = new BackgroundTaskScheduler();
+                _instance._delayPerTask = TimeSpan.FromSeconds(delaySeconds);
                 HostingEnvironment.RegisterObject(_instance);   // IIS avisa antes de apagar la app
                 _instance._timer = new Timer(_instance.Tick, null, TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(seconds));
             }
@@ -51,7 +57,7 @@ namespace ProductDB.Mvc
 
             try
             {
-                var processed = new BackgroundTaskProcessor().ProcessPendingTasks();
+                var processed = new BackgroundTaskProcessor(_delayPerTask).ProcessPendingTasks();
                 if (processed > 0)
                     Trace.TraceInformation("Background Tasks: {0} tarea(s) procesada(s).", processed);
 

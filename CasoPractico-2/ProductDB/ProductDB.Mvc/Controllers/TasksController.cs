@@ -75,6 +75,54 @@ namespace ProductDB.Mvc.Controllers
             }
         }
 
+        // POST: Tasks/GenerateDemo  -> botón "Generar tareas" (40 productos del script, en orden)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult GenerateDemo()
+        {
+            if (!CanCreate())
+            {
+                TempData["Error"] = "No tiene permiso para generar tareas. Solo los roles Administrator y Manager pueden hacerlo.";
+                return RedirectToAction("Index");
+            }
+
+            try
+            {
+                var count = _manager.CreateDemoTasks(User.Identity.Name);
+                TempData["Success"] = count + " tareas creadas con estado 'new'. Se procesarán una por una, en orden (FIFO).";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudieron generar las tareas: " + ex.Message;
+            }
+            return RedirectToAction("Index");
+        }
+
+        // POST: Tasks/ResetDemo  -> botón "Resetear" (deja la demo en cero)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ResetDemo()
+        {
+            if (!CanCreate())
+            {
+                TempData["Error"] = "No tiene permiso para resetear. Solo los roles Administrator y Manager pueden hacerlo.";
+                return RedirectToAction("Index");
+            }
+
+            try
+            {
+                var r = _manager.ResetDemo();
+                TempData["Success"] = string.Format(
+                    "Demo reseteada: se borraron {0} producto(s), {1} inventario(s), {2} categoría(s) y {3} tarea(s).",
+                    r.Products, r.Inventories, r.Categories, r.Tasks);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudo resetear: " + ex.Message;
+            }
+            return RedirectToAction("Index");
+        }
+
         private bool CanCreate()
         {
             try

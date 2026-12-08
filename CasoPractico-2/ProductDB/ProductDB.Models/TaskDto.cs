@@ -27,5 +27,8 @@ namespace ProductDB.Models
 
         /// <summary>Mensaje de error tomado de Notifications (solo si Status = error).</summary>
         public string ErrorMessage { get; set; }
+
+        /// <summary>Lugar en la fila FIFO (1 = la siguiente en procesarse). Solo para tareas "new".</summary>
+        public int? QueuePosition { get; set; }
     }
 }

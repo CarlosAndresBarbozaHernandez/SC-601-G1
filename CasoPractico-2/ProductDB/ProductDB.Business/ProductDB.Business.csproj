@@ -51,6 +51,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="BackgroundTasks\BackgroundTaskProcessor.cs" />
+    <Compile Include="BackgroundTasks\DemoProductCatalog.cs" />
     <Compile Include="BackgroundTasks\TaskParametersSerializer.cs" />
     <Compile Include="BackgroundTasks\TaskStatuses.cs" />
     <Compile Include="CategoryManager.cs" />
