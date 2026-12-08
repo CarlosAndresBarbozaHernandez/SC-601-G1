@@ -7,7 +7,6 @@
 
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
     <h2>Tareas en segundo plano</h2>
-    <span class="text-muted small">El procesador revisa las tareas nuevas cada 10 segundos y tarda 10 segundos en cada una.</span>
 </div>
 
 @if (TempData["Success"] != null)
@@ -29,26 +28,17 @@
 @* ===================== FORMULARIO (solo Administrator / Manager) ===================== *@
 @if (ViewBag.CanCreate == true)
 {
-    @* ---------- Demo FIFO: cargar los 40 productos del script o dejar todo en cero ---------- *@
-    <div class="card mb-4">
-        <div class="card-header"><strong>Demo de la fila FIFO</strong></div>
-        <div class="card-body d-flex flex-wrap align-items-center gap-2">
-            @using (Html.BeginForm("GenerateDemo", "Tasks", FormMethod.Post, new { @class = "d-inline" }))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-success">Generar tareas</button>
-            }
-            @using (Html.BeginForm("ResetDemo", "Tasks", FormMethod.Post,
-                new { @class = "d-inline", onsubmit = "return confirm('Se borrarán todos los productos, inventarios, categorías y tareas. ¿Continuar?');" }))
-            {
-                @Html.AntiForgeryToken()
-                <button type="submit" class="btn btn-outline-danger">Resetear</button>
-            }
-            <span class="text-muted small">
-                "Generar tareas" crea 40 tareas, una por cada producto del script, y se procesan en orden.
-                Una tarea creada con el formulario mientras tanto queda al final de la fila.
-            </span>
-        </div>
+    <div class="d-flex gap-2 mb-3">
+        @using (Html.BeginForm("GenerateDemo", "Tasks", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-success">Generar tareas</button>
+        }
+        @using (Html.BeginForm("ResetDemo", "Tasks", FormMethod.Post, new { onsubmit = "return confirm('¿Resetear datos?');" }))
+        {
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-outline-danger">Resetear</button>
+        }
     </div>
 
     <div class="card mb-4">
@@ -79,7 +69,6 @@
                 </div>
 
                 <h5 class="mt-2">Categoría</h5>
-                <p class="text-muted small mb-2">Si ya existe una categoría con ese nombre se asocia; si no, se crea.</p>
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         @Html.LabelFor(m => m.CategoryName, new { @class = "form-label" })
@@ -94,7 +83,6 @@
                 </div>
 
                 <h5 class="mt-2">Proveedor</h5>
-                <p class="text-muted small mb-2">Si ya existe un proveedor con ese nombre se asocia; si no, se crea con estos datos.</p>
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         @Html.LabelFor(m => m.SupplierName, new { @class = "form-label" })
@@ -144,11 +132,7 @@
 }
 else
 {
-    <div class="alert alert-info">
-        Puede ver las tareas y sus estados. Solo los usuarios con rol <strong>Administrator</strong> o
-        <strong>Manager</strong> pueden crear tareas nuevas.
-        <div class="small mt-1">El rol se asigna en <em>Administración → Usuarios</em>, en el usuario que tenga el mismo correo con el que inició sesión.</div>
-    </div>
+    <div class="alert alert-info">Solo Administrator o Manager pueden crear tareas.</div>
 }
 
 
@@ -175,9 +159,8 @@ else
                         $('#tasks-table').html(html);
                         aviso.hide();
                     })
-                    .fail(function (xhr) {
-                        var detalle = xhr.responseText && xhr.responseText.length < 300 ? xhr.responseText : 'Error ' + xhr.status;
-                        aviso.text('No se pudo actualizar la lista: ' + detalle + '. Se reintentará en 5 segundos.').show();
+                    .fail(function () {
+                        aviso.text('No se pudo actualizar la lista.').show();
                     });
             }, 5000);
         })();

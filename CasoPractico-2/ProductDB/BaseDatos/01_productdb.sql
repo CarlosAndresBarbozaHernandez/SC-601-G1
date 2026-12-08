@@ -377,7 +377,7 @@ INSERT [dbo].[__MigrationHistory] ([MigrationId], [ContextKey], [Model], [Produc
 GO
 INSERT [dbo].[AspNetUsers] ([Id], [Email], [EmailConfirmed], [PasswordHash], [SecurityStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEndDateUtc], [LockoutEnabled], [AccessFailedCount], [UserName]) VALUES (N'd513e44f-8ed8-4f14-8f80-f220ad1c98ff', N'amiranda@gmail.com', 0, N'AOZ5KFATk8YQ+sOEq0JtZkDHrwlzILTjfDAm+Pq9uaPiXzELChyimZgW8pGqgISYSA==', N'a391f1f7-4769-4b43-b1f7-76305998f0e5', NULL, 0, 0, NULL, 1, 0, N'amiranda@gmail.com')
 GO
--- Caso Practico 2: Categories arranca vacia; los productos se cargan solo mediante tareas (boton "Generar tareas").
+-- Categories: sin datos iniciales
 GO
 SET IDENTITY_INSERT [dbo].[Components] ON 
 
@@ -386,7 +386,7 @@ INSERT [dbo].[Components] ([ID], [name], [content]) VALUES (CAST(3 AS Numeric(18
 INSERT [dbo].[Components] ([ID], [name], [content]) VALUES (CAST(4 AS Numeric(18, 0)), N'chart', N'chart')
 SET IDENTITY_INSERT [dbo].[Components] OFF
 GO
--- Caso Practico 2: Inventory arranca vacia; los productos se cargan solo mediante tareas (boton "Generar tareas").
+-- Inventory: sin datos iniciales
 GO
 SET IDENTITY_INSERT [dbo].[Notifications] ON 
 
@@ -1402,7 +1402,7 @@ GO
 INSERT [dbo].[Notifications] ([id], [user_id], [message], [is_read], [created_at]) VALUES (1000, 88, N'Notification message 1000', 1, CAST(N'2025-02-24T17:31:22.967' AS DateTime))
 SET IDENTITY_INSERT [dbo].[Notifications] OFF
 GO
--- Caso Practico 2: Products arranca vacia; los productos se cargan solo mediante tareas (boton "Generar tareas").
+-- Products: sin datos iniciales
 GO
 SET IDENTITY_INSERT [dbo].[Roles] ON 
 

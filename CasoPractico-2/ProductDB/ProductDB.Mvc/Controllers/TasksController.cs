@@ -55,7 +55,7 @@ namespace ProductDB.Mvc.Controllers
             // Control de acceso en el BACKEND (aunque alguien envíe el formulario a mano)
             if (!CanCreate())
             {
-                TempData["Error"] = "No tiene permiso para crear tareas. Solo los roles Administrator y Manager pueden hacerlo.";
+                TempData["Error"] = "No tiene permiso.";
                 return RedirectToAction("Index");
             }
 
@@ -65,7 +65,7 @@ namespace ProductDB.Mvc.Controllers
             try
             {
                 var id = _manager.CreateProductTask(parameters, User.Identity.Name);
-                TempData["Success"] = "Tarea #" + id + " creada con estado 'new'. Se procesará en los próximos segundos.";
+                TempData["Success"] = "Tarea #" + id + " creada.";
                 return RedirectToAction("Index");
             }
             catch (Exception ex)
@@ -75,21 +75,21 @@ namespace ProductDB.Mvc.Controllers
             }
         }
 
-        // POST: Tasks/GenerateDemo  -> botón "Generar tareas" (40 productos del script, en orden)
+        // POST: Tasks/GenerateDemo
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult GenerateDemo()
         {
             if (!CanCreate())
             {
-                TempData["Error"] = "No tiene permiso para generar tareas. Solo los roles Administrator y Manager pueden hacerlo.";
+                TempData["Error"] = "No tiene permiso.";
                 return RedirectToAction("Index");
             }
 
             try
             {
                 var count = _manager.CreateDemoTasks(User.Identity.Name);
-                TempData["Success"] = count + " tareas creadas con estado 'new'. Se procesarán una por una, en orden (FIFO).";
+                TempData["Success"] = count + " tareas generadas.";
             }
             catch (Exception ex)
             {
@@ -98,23 +98,21 @@ namespace ProductDB.Mvc.Controllers
             return RedirectToAction("Index");
         }
 
-        // POST: Tasks/ResetDemo  -> botón "Resetear" (deja la demo en cero)
+        // POST: Tasks/ResetDemo
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ResetDemo()
         {
             if (!CanCreate())
             {
-                TempData["Error"] = "No tiene permiso para resetear. Solo los roles Administrator y Manager pueden hacerlo.";
+                TempData["Error"] = "No tiene permiso.";
                 return RedirectToAction("Index");
             }
 
             try
             {
-                var r = _manager.ResetDemo();
-                TempData["Success"] = string.Format(
-                    "Demo reseteada: se borraron {0} producto(s), {1} inventario(s), {2} categoría(s) y {3} tarea(s).",
-                    r.Products, r.Inventories, r.Categories, r.Tasks);
+                _manager.ResetDemo();
+                TempData["Success"] = "Datos reseteados.";
             }
             catch (Exception ex)
             {

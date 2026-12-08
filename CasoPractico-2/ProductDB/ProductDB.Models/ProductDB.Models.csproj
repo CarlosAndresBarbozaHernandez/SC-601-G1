@@ -44,7 +44,6 @@
   <ItemGroup>
     <Compile Include="CategoryDto.cs" />
     <Compile Include="ComponentDto.cs" />
-    <Compile Include="DemoResetResultDto.cs" />
     <Compile Include="InventoryDto.cs" />
     <Compile Include="ItemDto.cs" />
     <Compile Include="NotificationDto.cs" />

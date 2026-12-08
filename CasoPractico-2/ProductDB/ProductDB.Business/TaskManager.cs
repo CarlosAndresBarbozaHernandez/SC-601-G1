@@ -31,10 +31,6 @@ namespace ProductDB.Business
             return "[Tarea #" + taskId + "] ";
         }
 
-        /// <summary>
-        /// Todas las tareas en orden FIFO (la más vieja arriba), con su posición en la fila:
-        /// las "new" se numeran 1, 2, 3... en el mismo orden en que las tomará el procesador.
-        /// </summary>
         public IEnumerable<TaskDto> GetAll()
         {
             var list = _repository.GetAll()
@@ -77,11 +73,6 @@ namespace ProductDB.Business
             return task.Id;
         }
 
-        /// <summary>
-        /// Botón "Generar tareas": crea una tarea "new" por cada uno de los 40 productos del script,
-        /// en orden. Todas llevan la misma fecha y Ids consecutivos, así el FIFO las toma en ese orden;
-        /// una tarea creada después con el formulario queda al final de la fila.
-        /// </summary>
         public int CreateDemoTasks(string createdBy)
         {
             var now = DateTime.Now;
@@ -93,13 +84,9 @@ namespace ProductDB.Business
             return tasks.Count;
         }
 
-        /// <summary>
-        /// Botón "Resetear": borra productos, inventarios, categorías, tareas y los errores de tareas,
-        /// para repetir la demo desde cero.
-        /// </summary>
-        public DemoResetResultDto ResetDemo()
+        public void ResetDemo()
         {
-            return new DemoDataRepository().ResetDemoData();
+            new DemoDataRepository().ResetDemoData();
         }
 
         private static Task BuildTask(ProductTaskParameters parameters, string createdBy, DateTime now)

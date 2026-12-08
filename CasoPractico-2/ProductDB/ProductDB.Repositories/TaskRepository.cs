@@ -31,10 +31,7 @@ namespace ProductDB.Repositories
                        .FirstOrDefault();
         }
 
-        /// <summary>
-        /// Guarda varias tareas en el orden recibido, todas o ninguna (una transacción).
-        /// Se guardan de a una para que los Id queden en ese mismo orden (desempate del FIFO).
-        /// </summary>
+        // Se guardan de a una para que los Id queden en orden
         public void AddInOrder(IEnumerable<Task> tasks)
         {
             using (var transaction = _context.Database.BeginTransaction())
@@ -48,7 +45,6 @@ namespace ProductDB.Repositories
             }
         }
 
-        /// <summary>true si la tarea todavía existe y tiene ese estado (lee directo de la BD).</summary>
         public bool HasStatus(int taskId, string status)
         {
             return _set.AsNoTracking().Any(t => t.Id == taskId && t.Status == status);

@@ -40,10 +40,6 @@ namespace ProductDB.Business.BackgroundTasks
         {
         }
 
-        /// <param name="delayPerTask">
-        /// Espera de cada tarea en "in progress" antes de crear el producto, para que en la pantalla
-        /// se vea cómo avanza la fila FIFO (BackgroundTasks:DelayPerTaskSeconds en Web.config).
-        /// </param>
         public BackgroundTaskProcessor(IProductFactory factory, TimeSpan delayPerTask)
         {
             _factory = factory;
@@ -73,7 +69,7 @@ namespace ProductDB.Business.BackgroundTasks
                 {
                     Thread.Sleep(_delayPerTask);
 
-                    // Si durante la espera se presionó "Resetear", la tarea ya no existe: no se crea nada
+                    // Por si la borraron con Resetear
                     if (!new TaskRepository().HasStatus(task.Id, TaskStatuses.InProgress))
                         continue;
                 }
