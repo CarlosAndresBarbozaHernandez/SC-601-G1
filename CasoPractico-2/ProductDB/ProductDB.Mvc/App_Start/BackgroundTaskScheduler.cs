@@ -44,13 +44,19 @@ namespace ProductDB.Mvc
         {
             // Candado: si ya hay una ejecución en curso, esta vuelta no hace nada
             if (Interlocked.CompareExchange(ref _isRunning, 1, 0) != 0)
+            {
+                Debug.WriteLine(string.Format("[{0:HH:mm:ss}] Background Tasks: vuelta saltada, la anterior sigue en curso", DateTime.Now));
                 return;
+            }
 
             try
             {
                 var processed = new BackgroundTaskProcessor().ProcessPendingTasks();
                 if (processed > 0)
                     Trace.TraceInformation("Background Tasks: {0} tarea(s) procesada(s).", processed);
+
+                // Para comprobar en Visual Studio (Ver > Salida > Depurar) que la verificación corre cada 10 segundos
+                Debug.WriteLine(string.Format("[{0:HH:mm:ss}] Background Tasks: se hizo la verificación ({1} tarea(s) procesada(s))", DateTime.Now, processed));
             }
             catch (Exception ex)
             {
