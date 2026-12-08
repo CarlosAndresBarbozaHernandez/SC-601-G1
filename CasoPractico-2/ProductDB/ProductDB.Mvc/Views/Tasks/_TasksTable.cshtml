@@ -1,0 +1,62 @@
+﻿@model List<ProductDB.Models.TaskDto>
+
+<p class="text-muted small mb-2">Actualizado: @DateTime.Now.ToString("HH:mm:ss")</p>
+
+<table class="table">
+    <tr>
+        <th>ID</th>
+        <th>Producto / Tarea</th>
+        <th>Categoría</th>
+        <th>Proveedor</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <th>Estado</th>
+        <th>Creada</th>
+        <th>Creada por</th>
+    </tr>
+
+    @if (Model.Count == 0)
+    {
+        <tr><td colspan="9" class="text-center text-muted">No hay tareas.</td></tr>
+    }
+
+    @foreach (var item in Model)
+    {
+        string badge;
+        switch (item.Status)
+        {
+            case "new": badge = "bg-secondary"; break;
+            case "in progress": badge = "bg-warning text-dark"; break;
+            case "completed": badge = "bg-success"; break;
+            case "error": badge = "bg-danger"; break;
+            default: badge = "bg-light text-dark"; break;
+        }
+
+        <tr>
+            <td>@item.Id</td>
+            @if (item.IsBackgroundTask)
+            {
+                <td>@item.Parameters.ProductName</td>
+                <td>@item.Parameters.CategoryName</td>
+                <td>@item.Parameters.SupplierName</td>
+                <td>@(item.Parameters.UnitPrice.HasValue ? item.Parameters.UnitPrice.Value.ToString("N2") : "")</td>
+                <td>@item.Parameters.UnitsInStock</td>
+            }
+            else
+            {
+                <td colspan="5">
+                    @item.Name
+                </td>
+            }
+            <td>
+                <span class="badge @badge">@item.Status</span>
+                @if (!string.IsNullOrEmpty(item.ErrorMessage))
+                {
+                    <div class="text-danger small mt-1">@item.ErrorMessage</div>
+                }
+            </td>
+            <td>@(item.CreatedAt.HasValue ? item.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm:ss") : "")</td>
+            <td>@item.CreatedBy</td>
+        </tr>
+    }
+</table>

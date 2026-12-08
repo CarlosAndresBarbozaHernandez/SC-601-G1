@@ -1,0 +1,11 @@
+@{
+    ViewBag.Title = "Acceso denegado";
+}
+
+<div class="alert alert-danger mt-4">
+    <h4>Acceso denegado</h4>
+    <p class="mb-0">Su usuario no tiene permiso para realizar esta acción.
+    Crear tareas está permitido solo a los roles <strong>Administrator</strong> y <strong>Manager</strong>.</p>
+</div>
+
+@Html.ActionLink("Volver a tareas", "Index", "Tasks", null, new { @class = "btn btn-secondary" })

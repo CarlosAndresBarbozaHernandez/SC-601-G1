@@ -1,4 +1,5 @@
-﻿using ProductDB.DataAccess;
+﻿using ProductDB.Business.BackgroundTasks;
+using ProductDB.DataAccess;
 using ProductDB.Models;
 using ProductDB.Repositories;
 using System;
@@ -8,79 +9,104 @@ using System.Linq;
 namespace ProductDB.Business
 {
     /// <summary>
-    /// Lógica de tareas. Recibe y devuelve DTOs: convierte Entidad &lt;-&gt; DTO
-    /// para que la capa MVC nunca use las entidades del .edmx.
+    /// Lógica de la pantalla de tareas (Background Tasks).
+    /// Recibe y devuelve DTOs; nunca expone las entidades del .edmx.
     /// </summary>
     public class TaskManager
     {
+        private const string TaskNamePrefix = "Crear producto: ";
+
         private readonly TaskRepository _repository;
+        private readonly NotificationRepository _notifications;
 
         public TaskManager()
         {
             _repository = new TaskRepository();
+            _notifications = new NotificationRepository();
         }
 
+        /// <summary>Prefijo con el que se guardan los errores de una tarea en Notifications.</summary>
+        public static string ErrorPrefix(int taskId)
+        {
+            return "[Tarea #" + taskId + "] ";
+        }
+
+        /// <summary>Todas las tareas, las más recientes primero.</summary>
         public IEnumerable<TaskDto> GetAll()
         {
-            var list = _repository.GetAll().Select(ToDto).ToList();
+            var list = _repository.GetAll()
+                .OrderByDescending(t => t.CreatedAt)
+                .ThenByDescending(t => t.Id)
+                .Select(ToDto)
+                .ToList();
+
+            // Mensajes de error de las tareas que fallaron (tabla Notifications)
+            if (list.Any(t => t.Status == TaskStatuses.Error))
+            {
+                var errors = _notifications.Find(n => n.message.StartsWith("[Tarea #")).ToList();
+                foreach (var task in list.Where(t => t.Status == TaskStatuses.Error))
+                {
+                    var prefix = ErrorPrefix(task.Id);
+                    var notification = errors.Where(n => n.message.StartsWith(prefix))
+                                             .OrderByDescending(n => n.id)
+                                             .FirstOrDefault();
+                    task.ErrorMessage = notification != null
+                        ? notification.message.Substring(prefix.Length)
+                        : "Error sin detalle registrado.";
+                }
+            }
+
             return list;
         }
 
-        public TaskDto GetById(int id)
+        /// <summary>
+        /// Crea una tarea nueva con estado "new" y TODOS los parámetros del producto (en JSON).
+        /// La tarea NO crea el producto: lo hará el procesador en segundo plano.
+        /// </summary>
+        public int CreateProductTask(ProductTaskParameters parameters, string createdBy)
         {
-            var entity = _repository.GetById(id);
-            if (entity == null) return null;
-            return ToDto(entity);
-        }
+            if (parameters == null)
+                throw new ArgumentNullException("parameters");
 
-        public void Add(TaskDto dto)
-        {
-            var entity = new Task();
-            CopyToEntity(dto, entity);
-            entity.CreatedAt = DateTime.Now;
-            entity.LastModified = DateTime.Now;
-            _repository.Add(entity);
-        }
+            var json = TaskParametersSerializer.Serialize(parameters);
+            if (json.Length > TaskParametersSerializer.MaxLength)
+                throw new InvalidOperationException("Los datos son demasiado largos para guardarse en la tarea. Acorte las descripciones.");
 
-        public void Update(TaskDto dto)
-        {
-            // Se carga el registro y solo se cambian los campos del formulario,
-            // así no se borran los demás datos.
-            var entity = _repository.GetById(dto.Id);
-            if (entity == null) return;
-            CopyToEntity(dto, entity);
-            entity.LastModified = DateTime.Now;
-            _repository.Update(entity);
-        }
+            var name = TaskNamePrefix + parameters.ProductName.Trim();
+            if (name.Length > 255)
+                name = name.Substring(0, 255);
 
-        public void Delete(int id)
-        {
-            _repository.Delete(id);
-        }
+            var now = DateTime.Now;
+            var task = new Task
+            {
+                Name = name,
+                Description = json,
+                Status = TaskStatuses.New,
+                CreatedAt = now,
+                LastModified = now,
+                ModifiedBy = createdBy
+            };
 
-        // ---------- Conversión Entidad <-> DTO ----------
+            _repository.Add(task);
+            return task.Id;
+        }
 
         private static TaskDto ToDto(Task x)
         {
+            var parameters = TaskParametersSerializer.TryDeserialize(x.Description);
+
             return new TaskDto
             {
                 Id = x.Id,
                 Name = x.Name,
-                Description = x.Description,
                 Status = x.Status,
-                DueDate = x.DueDate,
                 CreatedAt = x.CreatedAt,
                 LastModified = x.LastModified,
-                ModifiedBy = x.ModifiedBy
+                CreatedBy = x.ModifiedBy,
+                Parameters = parameters,
+                IsBackgroundTask = parameters != null,
+                Description = parameters == null ? x.Description : null
             };
-        }
-
-        private static void CopyToEntity(TaskDto dto, Task entity)
-        {
-            entity.Name = dto.Name;
-            entity.Description = dto.Description;
-            entity.Status = dto.Status;
-            entity.DueDate = dto.DueDate;
         }
     }
 }

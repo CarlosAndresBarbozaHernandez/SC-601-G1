@@ -54,6 +54,7 @@
     <Compile Include="InventoryRepository.cs" />
     <Compile Include="NotificationRepository.cs" />
     <Compile Include="ProductRepository.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RepositoryBase.cs" />
     <Compile Include="RoleRepository.cs" />
     <Compile Include="SupplierRepository.cs" />
@@ -61,7 +62,6 @@
     <Compile Include="UserActionRepository.cs" />
     <Compile Include="UserRepository.cs" />
     <Compile Include="UserRoleRepository.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\ProductDB.DataAccess\ProductDB.DataAccess.csproj">

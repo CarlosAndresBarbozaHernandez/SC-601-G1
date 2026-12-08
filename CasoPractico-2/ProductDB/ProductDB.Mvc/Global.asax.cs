@@ -12,6 +12,9 @@ namespace ProductDB.Mvc
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
             BundleConfig.RegisterBundles(BundleTable.Bundles);
+
+            // Caso Práctico 2
+            BackgroundTaskScheduler.Start();    // procesador de tareas cada 10 segundos
         }
     }
 }

@@ -1,80 +1,108 @@
 ﻿using ProductDB.Business;
+using ProductDB.Business.Security;
 using ProductDB.Models;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Web.Mvc;
 
 namespace ProductDB.Mvc.Controllers
 {
+    /// <summary>
+    /// Pantalla de Background Tasks.
+    ///  - Cualquier usuario con sesión: ver las tareas y sus estados.
+    ///  - Solo Administrator o Manager (según dbo.Users / dbo.Roles): crear tareas.
+    /// </summary>
     [Authorize]
     public class TasksController : Controller
     {
         private readonly TaskManager _manager;
+        private readonly TaskPermissionManager _permissions;
 
         public TasksController()
         {
             _manager = new TaskManager();
+            _permissions = new TaskPermissionManager();
         }
 
-        public ActionResult Index(
-            bool create = false,
-            int? detailsId = null,
-            int? editId = null,
-            int? deleteId = null)
+        // GET: Tasks
+        public ActionResult Index()
         {
-            var items = _manager.GetAll();
-
-            ViewBag.ShowCreate = create;
-
-            if (detailsId.HasValue)
-                ViewBag.Detail = _manager.GetById(detailsId.Value);
-
-            if (editId.HasValue)
-                ViewBag.Edit = _manager.GetById(editId.Value);
-
-            if (deleteId.HasValue)
-                ViewBag.Delete = _manager.GetById(deleteId.Value);
-
-            return View(items);
+            return IndexView(new ProductTaskParameters());
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(TaskDto dto)
-        {
-            if (ModelState.IsValid)
-            {
-                _manager.Add(dto);
-            }
-
-            return RedirectToAction("Index");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(TaskDto dto)
-        {
-            if (ModelState.IsValid)
-            {
-                _manager.Update(dto);
-            }
-
-            return RedirectToAction("Index");
-        }
-
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id)
+        // GET: Tasks/Table  -> la pantalla lo pide cada 5 segundos para refrescar los estados
+        [OutputCache(NoStore = true, Duration = 0)]
+        public ActionResult Table()
         {
             try
             {
-                _manager.Delete(id);
+                return PartialView("_TasksTable", _manager.GetAll().ToList());
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                Response.TrySkipIisCustomErrors = true;
+                return Content("No se pudieron cargar las tareas: " + ex.Message);
+            }
+        }
+
+        // POST: Tasks/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Create(ProductTaskParameters parameters)
+        {
+            // Control de acceso en el BACKEND (aunque alguien envíe el formulario a mano)
+            if (!CanCreate())
+            {
+                TempData["Error"] = "No tiene permiso para crear tareas. Solo los roles Administrator y Manager pueden hacerlo.";
+                return RedirectToAction("Index");
+            }
+
+            if (!ModelState.IsValid)
+                return IndexView(parameters);
+
+            try
+            {
+                var id = _manager.CreateProductTask(parameters, User.Identity.Name);
+                TempData["Success"] = "Tarea #" + id + " creada con estado 'new'. Se procesará en los próximos segundos.";
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", "No se pudo crear la tarea: " + ex.Message);
+                return IndexView(parameters);
+            }
+        }
+
+        private bool CanCreate()
+        {
+            try
+            {
+                return _permissions.CanCreateTasks(User.Identity.Name);
             }
             catch (Exception)
             {
-                TempData["Error"] = "No se puede eliminar: el registro está relacionado con otros datos.";
+                return false;   // si no se puede verificar, por seguridad no se permite
+            }
+        }
+
+        private ActionResult IndexView(ProductTaskParameters form)
+        {
+            // Control de acceso en el FRONTEND: solo se muestra el formulario a quien puede usarlo
+            ViewBag.CanCreate = CanCreate();
+
+            try
+            {
+                ViewBag.Tasks = _manager.GetAll().ToList();
+            }
+            catch (Exception ex)
+            {
+                ViewBag.Tasks = new List<TaskDto>();
+                ViewBag.LoadError = "No se pudieron cargar las tareas: " + ex.Message;
             }
 
-            return RedirectToAction("Index");
+            return View("Index", form);
         }
     }
 }

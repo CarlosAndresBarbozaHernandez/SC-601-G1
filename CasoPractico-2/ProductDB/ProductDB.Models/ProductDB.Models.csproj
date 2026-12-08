@@ -48,13 +48,14 @@
     <Compile Include="ItemDto.cs" />
     <Compile Include="NotificationDto.cs" />
     <Compile Include="ProductDto.cs" />
+    <Compile Include="ProductTaskParameters.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RoleDto.cs" />
     <Compile Include="SupplierDto.cs" />
     <Compile Include="TaskDto.cs" />
     <Compile Include="UserActionDto.cs" />
     <Compile Include="UserDto.cs" />
     <Compile Include="UserRoleDto.cs" />
-    <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

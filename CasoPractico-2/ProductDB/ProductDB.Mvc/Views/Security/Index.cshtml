@@ -1,0 +1,56 @@
+@model List<ProductDB.Mvc.Controllers.SecurityController.UserRolesRow>
+
+@{
+    ViewBag.Title = "Seguridad";
+}
+
+<h2>Seguridad: roles de usuarios</h2>
+<p class="text-muted">Administrator y Manager pueden crear tareas. Los demás usuarios solo pueden verlas.</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table">
+    <tr>
+        <th>Usuario</th>
+        <th>Administrator</th>
+        <th>Manager</th>
+    </tr>
+
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Email</td>
+            <td>
+                @using (Html.BeginForm("SetRole", "Security", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@u.UserId" />
+                    <input type="hidden" name="role" value="Administrator" />
+                    <input type="hidden" name="add" value="@(u.IsAdministrator ? "false" : "true")" />
+                    <button type="submit" class="btn btn-sm @(u.IsAdministrator ? "btn-success" : "btn-outline-secondary")">
+                        @(u.IsAdministrator ? "Sí (quitar)" : "No (asignar)")
+                    </button>
+                }
+            </td>
+            <td>
+                @using (Html.BeginForm("SetRole", "Security", FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@u.UserId" />
+                    <input type="hidden" name="role" value="Manager" />
+                    <input type="hidden" name="add" value="@(u.IsManager ? "false" : "true")" />
+                    <button type="submit" class="btn btn-sm @(u.IsManager ? "btn-success" : "btn-outline-secondary")">
+                        @(u.IsManager ? "Sí (quitar)" : "No (asignar)")
+                    </button>
+                }
+            </td>
+        </tr>
+    }
+</table>
