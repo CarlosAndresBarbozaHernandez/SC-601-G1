@@ -12,13 +12,7 @@ namespace ProductDB.Business.BackgroundTasks
     /// Lo llama el temporizador cada 10 segundos (BackgroundTaskScheduler en ProductDB.Mvc).
     ///
     /// Reglas:
-    ///  - Solo procesa tareas con estado "new".
-    ///  - FIFO: por CreatedAt ascendente y, si empatan, por Id.
-    ///  - Una a la vez (secuencial).
-    ///  - Estados: new -> in progress -> completed | error.
-    ///  - Si una tarea falla, se registra en Notifications y se sigue con la siguiente.
-    ///
-    /// El procesador NO sabe crear productos: eso lo hace el Factory.
+
     /// </summary>
     public class BackgroundTaskProcessor
     {

@@ -47,6 +47,7 @@
     <Compile Include="InventoryDto.cs" />
     <Compile Include="ItemDto.cs" />
     <Compile Include="NotificationDto.cs" />
+    <Compile Include="NotificationPageDto.cs" />
     <Compile Include="ProductDto.cs" />
     <Compile Include="ProductTaskParameters.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

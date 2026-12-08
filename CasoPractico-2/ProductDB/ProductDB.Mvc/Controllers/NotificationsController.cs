@@ -15,13 +15,20 @@ namespace ProductDB.Mvc.Controllers
             _manager = new NotificationManager();
         }
 
+        private const int PageSize = 20;
+
+        // filtro: "errores" (por defecto, solo errores de Background Tasks) o "todas"
         public ActionResult Index(
+            string filtro = "errores",
+            int page = 1,
             bool create = false,
             int? detailsId = null,
             int? editId = null,
             int? deleteId = null)
         {
-            var items = _manager.GetAll();
+            var result = _manager.GetPage(filtro != "todas", page, PageSize);
+            var items = result.Items;
+            ViewBag.Paging = result;
 
             ViewBag.ShowCreate = create;
 

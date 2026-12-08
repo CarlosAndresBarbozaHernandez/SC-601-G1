@@ -26,6 +26,44 @@ namespace ProductDB.Business
             return list;
         }
 
+        /// <summary>Prefijo con el que el procesador guarda los errores de tareas.</summary>
+        public const string TaskErrorPrefix = "[Tarea #";
+
+        /// <summary>
+        /// Una página de notificaciones, las más recientes primero.
+        /// Con onlyTaskErrors = true devuelve solo los errores de Background Tasks.
+        /// </summary>
+        public NotificationPageDto GetPage(bool onlyTaskErrors, int page, int pageSize)
+        {
+            var all = _repository.GetAll()
+                .OrderByDescending(n => n.id)
+                .Select(ToDto)
+                .ToList();
+
+            var taskErrors = all.Where(IsTaskError).ToList();
+            var source = onlyTaskErrors ? taskErrors : all;
+
+            int totalPages = Math.Max(1, (int)Math.Ceiling(source.Count / (double)pageSize));
+            if (page < 1) page = 1;
+            if (page > totalPages) page = totalPages;
+
+            return new NotificationPageDto
+            {
+                Items = source.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+                OnlyTaskErrors = onlyTaskErrors,
+                Page = page,
+                TotalPages = totalPages,
+                TaskErrorCount = taskErrors.Count,
+                TotalCount = all.Count
+            };
+        }
+
+        /// <summary>true si la notificación es un error registrado por el procesador de tareas.</summary>
+        public static bool IsTaskError(NotificationDto n)
+        {
+            return n.Message != null && n.Message.StartsWith(TaskErrorPrefix);
+        }
+
         public NotificationDto GetById(int id)
         {
             var entity = _repository.GetById(id);

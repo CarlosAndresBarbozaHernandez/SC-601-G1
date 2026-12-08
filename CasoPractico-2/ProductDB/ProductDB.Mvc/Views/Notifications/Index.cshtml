@@ -127,9 +127,37 @@
 
 
 @* ===================== LISTA ===================== *@
+@{
+    var paging = (ProductDB.Models.NotificationPageDto)ViewBag.Paging;
+    var filtro = paging.OnlyTaskErrors ? "errores" : "todas";
+}
+
+@* Pestañas: errores de tareas / todas *@
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(paging.OnlyTaskErrors ? "active" : "")" href="@Url.Action("Index", new { filtro = "errores" })">
+            Errores de tareas <span class="badge bg-danger">@paging.TaskErrorCount</span>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link @(paging.OnlyTaskErrors ? "" : "active")" href="@Url.Action("Index", new { filtro = "todas" })">
+            Todas <span class="badge bg-secondary">@paging.TotalCount</span>
+        </a>
+    </li>
+</ul>
+
+@if (paging.OnlyTaskErrors && paging.TaskErrorCount == 0)
+{
+    <div class="alert alert-info">
+        Todavía no hay errores de tareas. Cuando una tarea en segundo plano falle, su error aparecerá aquí.
+    </div>
+}
+
 <table class="table">
     <tr>
         <th>ID</th>
+        <th>Tipo</th>
+        <th>Fecha</th>
         <th>Usuario (ID)</th>
         <th>Mensaje</th>
         <th>Leída</th>
@@ -138,16 +166,45 @@
 
     @foreach (var item in Model)
     {
+        bool esErrorTarea = ProductDB.Business.NotificationManager.IsTaskError(item);
+
         <tr>
             <td>@item.Id</td>
+            <td>
+                @if (esErrorTarea)
+                {
+                    <span class="badge bg-danger">Error de tarea</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Notificación</span>
+                }
+            </td>
+            <td>@(item.CreatedAt.HasValue ? item.CreatedAt.Value.ToString("dd/MM/yyyy HH:mm:ss") : "")</td>
             <td>@item.UserId</td>
-            <td>@item.Message</td>
+            <td class="@(esErrorTarea ? "text-danger fw-semibold" : "")">@item.Message</td>
             <td>@(item.IsRead ? "Sí" : "No")</td>
             <td>
-                @Html.ActionLink("Editar", "Index", "Notifications", new { editId = item.Id }, null) |
-                @Html.ActionLink("Detalle", "Index", "Notifications", new { detailsId = item.Id }, null) |
-                @Html.ActionLink("Eliminar", "Index", "Notifications", new { deleteId = item.Id }, null)
+                @Html.ActionLink("Editar", "Index", "Notifications", new { editId = item.Id, filtro = filtro, page = paging.Page }, null) |
+                @Html.ActionLink("Detalle", "Index", "Notifications", new { detailsId = item.Id, filtro = filtro, page = paging.Page }, null) |
+                @Html.ActionLink("Eliminar", "Index", "Notifications", new { deleteId = item.Id, filtro = filtro, page = paging.Page }, null)
             </td>
         </tr>
     }
 </table>
+
+@* Paginación *@
+@if (paging.TotalPages > 1)
+{
+    <nav class="d-flex justify-content-between align-items-center">
+        <span class="text-muted small">Página @paging.Page de @paging.TotalPages</span>
+        <ul class="pagination mb-0">
+            <li class="page-item @(paging.Page == 1 ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action("Index", new { filtro = filtro, page = paging.Page - 1 })">Anterior</a>
+            </li>
+            <li class="page-item @(paging.Page == paging.TotalPages ? "disabled" : "")">
+                <a class="page-link" href="@Url.Action("Index", new { filtro = filtro, page = paging.Page + 1 })">Siguiente</a>
+            </li>
+        </ul>
+    </nav>
+}

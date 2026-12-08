@@ -8,15 +8,7 @@ namespace ProductDB.Business.Factories
 {
     /// <summary>
     /// Patrón Factory: CENTRALIZA la creación de un producto y sus dependencias.
-    ///
-    ///   1. Category  -> la busca por nombre; si no existe, la crea.
-    ///   2. Supplier  -> lo busca por nombre; si no existe, lo crea.
-    ///   3. Product   -> lo crea con los parámetros de la tarea.
-    ///   4. Inventory -> crea el registro de inventario.
-    ///   5. ProductId -> asigna el Id del producto nuevo al inventario.
-    ///
-    /// Todo ocurre dentro de UNA transacción: si un paso falla, se deshace todo
-    /// (no quedan categorías o productos a medias). Eso garantiza la integridad de los datos.
+    //os.
     /// </summary>
     public class ProductFactory : IProductFactory
     {
@@ -60,7 +52,7 @@ namespace ProductDB.Business.Factories
                         ModifiedBy = createdBy,
                         LastModified = now
                     };
-                    products.Add(product);              // después de guardar, product.ProductID ya tiene el Id generado
+                    products.Add(product);            
 
                     // 4 y 5. Inventory con el ProductId del producto recién creado
                     var inventory = new Inventory
